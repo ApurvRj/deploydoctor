@@ -1,0 +1,4 @@
+2026-12-10T12:00:01Z ##[group]Custom Partner Hook
+2026-12-10T12:00:02Z Triggering internal webhook dispatcher v3...
+2026-12-10T12:00:03Z Partner callback returned status code 418 (custom policy check #9921)
+2026-12-10T12:00:03Z ##[error]Process completed with exit code 42.

@@ -1,0 +1,5 @@
+2026-12-10T14:35:00Z ##[group]Verify Canary Rollout
+2026-12-10T14:35:01Z Run kubectl rollout status deployment/gateway-api -n prod --timeout=120s
+2026-12-10T14:37:01Z error: deployment "gateway-api" exceeded its progress deadline
+2026-12-10T14:37:02Z Warning  Unhealthy  kubelet  Readiness probe failed: Get "http://10.8.4.22:8000/healthz": dial tcp 10.8.4.22:8000: connect: connection refused
+2026-12-10T14:37:02Z ##[error]Process completed with exit code 1.

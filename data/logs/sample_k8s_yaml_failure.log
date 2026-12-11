@@ -1,0 +1,6 @@
+2026-12-10T09:14:01Z ##[group]Checkout repository
+2026-12-10T09:14:02Z Fetching origin/main...
+2026-12-10T09:14:04Z ##[group]Deploy to staging cluster
+2026-12-10T09:14:05Z Run helm upgrade --install orders-api ./charts/orders-api -f charts/orders-api/values-staging.yaml --namespace staging
+2026-12-10T09:14:06Z Error: UPGRADE FAILED: YAML parse error on orders-api/templates/deployment.yaml: error converting YAML to JSON: yaml: line 42: did not find expected key
+2026-12-10T09:14:06Z ##[error]Process completed with exit code 1.

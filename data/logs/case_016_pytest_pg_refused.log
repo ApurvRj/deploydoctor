@@ -1,0 +1,6 @@
+[Pipeline] stage (Integration Tests)
+[Pipeline] sh
++ pytest tests/e2e -v
+FAILED tests/e2e/test_users_api.py::test_register_user - psycopg.OperationalError: connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
+1 failed, 8 passed in 1.42s
+ERROR: script returned exit code 1

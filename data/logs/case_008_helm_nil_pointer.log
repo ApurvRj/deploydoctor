@@ -1,0 +1,4 @@
+Executing step [Helm Deploy] on delegate harness-prod-del-02
+2026-12-10T13:10:01Z Running helm upgrade --install checkout-api ./charts/checkout-api -f values-prod.yaml -n prod
+2026-12-10T13:10:03Z Error: template: checkout-api/templates/ingress.yaml:18:24: executing "checkout-api/templates/ingress.yaml" at <.Values.ingress.tls.secretName>: nil pointer evaluating interface {}.secretName
+2026-12-10T13:10:03Z Failed step [Helm Deploy] with exit code 1

@@ -1,0 +1,5 @@
+2026-12-10T11:22:00Z ##[group]Verify rollout
+2026-12-10T11:22:01Z Run kubectl rollout status deployment/checkout-svc -n staging --timeout=180s
+2026-12-10T11:25:01Z error: deployment "checkout-svc" exceeded its progress deadline
+2026-12-10T11:25:02Z Warning  Unhealthy  10s (x6 over 60s)  kubelet  Readiness probe failed: Get "http://10.42.0.19:8080/healthz": dial tcp 10.42.0.19:8080: connect: connection refused
+2026-12-10T11:25:02Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,4 @@
+Executing step [Kubectl Apply] on delegate harness-staging-del-01
+2026-12-10T14:25:01Z Running kubectl apply -f manifests/ -n staging
+2026-12-10T14:25:02Z Error from server (Forbidden): deployments.apps "inventory-svc" is forbidden: User "system:serviceaccount:harness:delegate-sa" cannot patch resource "deployments" in API group "apps" in the namespace "staging"
+2026-12-10T14:25:02Z Failed step [Kubectl Apply] with exit code 1

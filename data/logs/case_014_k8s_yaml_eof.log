@@ -1,0 +1,4 @@
+2026-12-10T14:05:01Z ##[group]Lint Kubernetes Manifests
+2026-12-10T14:05:02Z Run kubectl apply --dry-run=client -f k8s/api-deployment.yaml
+2026-12-10T14:05:03Z error: error parsing k8s/api-deployment.yaml: error converting YAML to JSON: yaml: line 27: found unexpected end of stream
+2026-12-10T14:05:03Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,8 @@
+2026-12-10T10:02:11Z ##[group]Build Docker image
+2026-12-10T10:02:12Z Step 4/9 : RUN npm ci --only=production
+2026-12-10T10:02:18Z npm error code ERESOLVE
+2026-12-10T10:02:18Z npm error ERESOLVE could not resolve
+2026-12-10T10:02:18Z npm error While resolving: @acme/web-ui@2.4.0
+2026-12-10T10:02:18Z npm error Found: react@19.0.0
+2026-12-10T10:02:18Z npm error Conflicting peer dependency: react@18.3.1
+2026-12-10T10:02:19Z ##[error]Docker build failed: process "/bin/sh -c npm ci --only=production" did not complete successfully: exit code: 1

@@ -1,0 +1,6 @@
+2026-12-10T10:15:01Z ##[group]Run integration tests
+2026-12-10T10:15:02Z Run pytest tests/integration -v
+2026-12-10T10:15:04Z FAILED tests/integration/test_orders_repo.py::test_create_order - psycopg.OperationalError: connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
+2026-12-10T10:15:04Z 	Is the server running on that host and accepting TCP connections?
+2026-12-10T10:15:04Z ======================== 1 failed, 14 passed in 2.11s =========================
+2026-12-10T10:15:04Z ##[error]Process completed with exit code 1.

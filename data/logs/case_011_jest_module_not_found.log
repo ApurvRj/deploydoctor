@@ -1,0 +1,6 @@
+2026-12-10T13:35:01Z ##[group]Run frontend unit tests
+2026-12-10T13:35:02Z Run npm test -- --watchAll=false
+2026-12-10T13:35:08Z FAIL src/components/__tests__/OrderCard.test.tsx
+2026-12-10T13:35:08Z   ● Test suite failed to run
+2026-12-10T13:35:08Z     Cannot find module '../../utils/currency' from 'src/components/OrderCard.tsx'
+2026-12-10T13:35:09Z ##[error]Process completed with exit code 1.

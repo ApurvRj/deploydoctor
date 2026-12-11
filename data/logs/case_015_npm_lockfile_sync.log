@@ -1,0 +1,6 @@
+2026-12-10T14:15:01Z ##[group]Compile TypeScript service
+2026-12-10T14:15:03Z Step 3/7 : RUN npm ci && npm run build
+2026-12-10T14:15:07Z npm error code EUSAGE
+2026-12-10T14:15:07Z npm error `npm ci` can only install packages when your package.json and package-lock.json are in sync. Please update your lock file with `npm install` before continuing.
+2026-12-10T14:15:07Z npm error Missing: zod@3.24.1 from lock file
+2026-12-10T14:15:08Z ##[error]Docker build failed with exit code 1

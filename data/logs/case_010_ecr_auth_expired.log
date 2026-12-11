@@ -1,0 +1,8 @@
+[Pipeline] stage (Push Docker Image)
+[Pipeline] sh
++ docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/orders:v2.1.0
+The push refers to repository [123456789012.dkr.ecr.us-east-1.amazonaws.com/orders]
+Preparing
+denied: Your authorization token has expired. Reauthenticate and try again.
+[Pipeline] }
+ERROR: script returned exit code 1

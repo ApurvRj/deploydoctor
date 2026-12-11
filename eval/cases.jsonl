@@ -1,0 +1,21 @@
+{"id": "case-001", "log_path": "data/logs/sample_k8s_yaml_failure.log", "expected_category": "config/YAML", "expected_review": false, "expected_keywords": ["indentation", "helm template", "nindent", "yaml"]}
+{"id": "case-002", "log_path": "data/logs/sample_build_docker_failure.log", "expected_category": "build", "expected_review": false, "expected_keywords": ["package-lock", "eresolve", "peer", "react"]}
+{"id": "case-003", "log_path": "data/logs/sample_test_pytest_failure.log", "expected_category": "test", "expected_review": false, "expected_keywords": ["postgres", "5432", "database_url", "service"]}
+{"id": "case-004", "log_path": "data/logs/sample_auth_rbac_failure.log", "expected_category": "auth/RBAC", "expected_review": false, "expected_keywords": ["rolebinding", "serviceaccount", "patch", "rbac"]}
+{"id": "case-005", "log_path": "data/logs/sample_infra_oom_failure.log", "expected_category": "infra", "expected_review": false, "expected_keywords": ["memory", "oom", "max-old-space-size", "137"]}
+{"id": "case-006", "log_path": "data/logs/sample_deploy_probe_failure.log", "expected_category": "deployment/verification", "expected_review": false, "expected_keywords": ["readiness", "port", "healthz", "startupprobe"]}
+{"id": "case-007", "log_path": "data/logs/sample_ambiguous_failure.log", "expected_category": "deployment/verification", "expected_review": true, "expected_keywords": []}
+{"id": "case-008", "log_path": "data/logs/case_008_helm_nil_pointer.log", "expected_category": "config/YAML", "expected_review": false, "expected_keywords": ["ingress", "tls", "values-prod", "nil pointer"]}
+{"id": "case-009", "log_path": "data/logs/case_009_python_wheel_gcc.log", "expected_category": "build", "expected_review": false, "expected_keywords": ["psycopg", "gcc", "libpq-dev", "binary"]}
+{"id": "case-010", "log_path": "data/logs/case_010_ecr_auth_expired.log", "expected_category": "auth/RBAC", "expected_review": false, "expected_keywords": ["ecr", "get-login-password", "docker login", "token"]}
+{"id": "case-011", "log_path": "data/logs/case_011_jest_module_not_found.log", "expected_category": "test", "expected_review": false, "expected_keywords": ["import", "currency", "ordercard", "npm test"]}
+{"id": "case-012", "log_path": "data/logs/case_012_disk_space_full.log", "expected_category": "infra", "expected_review": false, "expected_keywords": ["disk", "prune", "space", "cache"]}
+{"id": "case-013", "log_path": "data/logs/case_013_crashloop_missing_secret.log", "expected_category": "deployment/verification", "expected_review": false, "expected_keywords": ["jwt_signing_key", "secret", "kubectl logs", "secretkeyref"]}
+{"id": "case-014", "log_path": "data/logs/case_014_k8s_yaml_eof.log", "expected_category": "config/YAML", "expected_review": false, "expected_keywords": ["yaml", "indent", "lint", "unexpected end"]}
+{"id": "case-015", "log_path": "data/logs/case_015_npm_lockfile_sync.log", "expected_category": "build", "expected_review": false, "expected_keywords": ["npm install", "package-lock", "lock", "zod"]}
+{"id": "case-016", "log_path": "data/logs/case_016_pytest_pg_refused.log", "expected_category": "test", "expected_review": false, "expected_keywords": ["postgres", "5432", "service", "database_url"]}
+{"id": "case-017", "log_path": "data/logs/case_017_harness_rbac_forbidden.log", "expected_category": "auth/RBAC", "expected_review": false, "expected_keywords": ["rolebinding", "serviceaccount", "patch", "rbac"]}
+{"id": "case-018", "log_path": "data/logs/case_018_maven_oom_137.log", "expected_category": "infra", "expected_review": false, "expected_keywords": ["memory", "maven_opts", "oom", "137"]}
+{"id": "case-019", "log_path": "data/logs/case_019_canary_probe_refused.log", "expected_category": "deployment/verification", "expected_review": false, "expected_keywords": ["readiness", "port", "healthz", "probe"]}
+{"id": "case-020", "log_path": "data/logs/case_020_minimal_unknown.log", "expected_category": "unknown", "expected_review": true, "expected_keywords": []}
+{"id": "case-021", "log_path": "data/logs/case_021_unseen_hsm_gate.log", "expected_category": "infra", "expected_review": true, "expected_keywords": []}

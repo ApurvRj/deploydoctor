@@ -1,0 +1,6 @@
+2026-12-10T11:04:10Z ##[group]Bundle frontend assets
+2026-12-10T11:04:12Z Run NODE_ENV=production npx vite build
+2026-12-10T11:04:49Z transforming (4182 modules)...
+2026-12-10T11:05:13Z Killed
+2026-12-10T11:05:13Z ##[error]Process completed with exit code 137.
+2026-12-10T11:05:13Z OOMKilled: runner container exceeded 4096Mi memory limit

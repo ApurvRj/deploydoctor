@@ -1,0 +1,7 @@
+2026-12-10T13:20:01Z ##[group]Build worker image
+2026-12-10T13:20:03Z Step 5/10 : RUN pip install --no-cache-dir -r requirements.txt
+2026-12-10T13:20:14Z   Building wheel for psycopg2 (setup.py): started
+2026-12-10T13:20:15Z   error: command 'gcc' failed: No such file or directory
+2026-12-10T13:20:15Z   ERROR: Failed building wheel for psycopg2
+2026-12-10T13:20:15Z ERROR: Could not build wheels for psycopg2, which is required to install pyproject.toml-based projects
+2026-12-10T13:20:16Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,6 @@
+[Pipeline] stage (Deploy Production)
+[Pipeline] sh
++ kubectl apply -f k8s/payments-deployment.yaml -n production
+Error from server (Forbidden): deployments.apps "payments-api" is forbidden: User "system:serviceaccount:ci-runner:deployer" cannot patch resource "deployments" in API group "apps" in the namespace "production"
+[Pipeline] }
+ERROR: script returned exit code 1

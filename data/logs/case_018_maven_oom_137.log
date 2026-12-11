@@ -1,0 +1,7 @@
+[Pipeline] stage (Package Java Service)
+[Pipeline] sh
++ mvn -B package -DskipTests
+[INFO] Compiling 1240 source files
+/bin/sh: line 1: 4219 Killed                  mvn -B package -DskipTests
+ERROR: script returned exit code 137
+Pod jenkins-agent-4k9p terminated with reason: OOMKilled

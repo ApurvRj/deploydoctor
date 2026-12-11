@@ -1,0 +1,4 @@
+2026-12-10T14:55:01Z ##[group]Hardware Ingest Gate
+2026-12-10T14:55:02Z Run ./tools/fpga_signer --slot 3
+2026-12-10T14:55:04Z Error: HSM PKCS11 slot 3 returned CKR_TOKEN_NOT_PRESENT
+2026-12-10T14:55:04Z ##[error]Process completed with exit code 19.

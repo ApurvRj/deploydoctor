@@ -1,0 +1,4 @@
+2026-12-10T13:45:01Z ##[group]Build multi-stage container
+2026-12-10T13:46:40Z #12 [stage-1 4/6] COPY --from=builder /app/dist /usr/share/nginx/html
+2026-12-10T13:46:42Z ERROR: failed to solve: write /var/lib/docker/tmp/buildkit-mount82910/layer.tar: no space left on device
+2026-12-10T13:46:42Z ##[error]Docker buildx failed with exit code 1
