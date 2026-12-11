@@ -33,7 +33,7 @@ flowchart LR
 
 1. **Parse:** strip noise, redact secrets, keep error blocks, stack traces, and the failing stage.
 2. **Classify:** bucket the failure (`build`, `test`, `config/YAML`, `auth/RBAC`, `infra`, `deployment/verification`).
-3. **Retrieve:** embed the error summary with `Qwen/Qwen3-Embedding-0.6B` and fetch top-k similar incidents and runbook sections from Supabase `pgvector`.
+3. **Retrieve:** embed the error summary (`gemini-embedding-001` 1024-dim API by default, or `Qwen/Qwen3-Embedding-0.6B` locally) and fetch top-k similar incidents and runbook sections from Supabase `pgvector`.
 4. **Diagnose:** Gemini produces root cause, fix steps, and cites retrieved evidence.
 5. **Gate:** low-confidence or poorly grounded results are flagged for human review instead of guessed.
 
@@ -42,26 +42,29 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Agent orchestration | LangGraph |
-| LLM | Gemini (via Google AI Studio) |
-| Embeddings | `Qwen/Qwen3-Embedding-0.6B` (Hugging Face, 1024 dims) |
+| LLM | Gemini (`gemini-3.5-flash-lite` via Google AI Studio) |
+| Embeddings | `gemini-embedding-001` (1024 dims API; optional local `Qwen/Qwen3-Embedding-0.6B`) |
 | Vector store | Supabase / PostgreSQL + `pgvector` |
-| API | FastAPI |
-| Demo UI | Streamlit |
+| API & Web UI | FastAPI + static HTML/JS UI (Vercel-ready) |
+| Local Demo UI (optional) | Streamlit (`ui/streamlit_app.py`) |
 | Eval | pytest + labelled failure set (`eval/cases.jsonl`) |
 
 ## Project Structure
 
 ```
 deploydoctor/
+├── api/
+│   └── index.py          # Vercel serverless entrypoint
 ├── app/
 │   ├── config.py         # Environment configuration
 │   ├── schemas.py        # Pydantic models & graph state
 │   ├── llm.py            # Gemini structured-output LLM helper
-│   ├── embeddings.py     # Qwen3-Embedding-0.6B wrapper
+│   ├── embeddings.py     # Gemini / HuggingFace 1024-dim embeddings wrapper
 │   ├── db.py             # Supabase pgvector client
 │   ├── graph.py          # LangGraph workflow
 │   ├── nodes/            # parse, classify, retrieve, diagnose
 │   ├── prompts/          # system and task prompts
+│   ├── static/index.html # Web UI served at GET /
 │   └── api.py            # FastAPI endpoints
 ├── data/
 │   ├── incidents/        # past incident postmortems used for RAG
@@ -80,7 +83,9 @@ deploydoctor/
 ├── ui/
 │   └── streamlit_app.py
 ├── .env.example
-├── requirements.txt
+├── requirements.txt      # Lean Vercel serverless dependencies
+├── requirements-local.txt # Optional local Streamlit / PyTorch / pytest dependencies
+├── vercel.json
 └── README.md
 ```
 
@@ -90,7 +95,7 @@ deploydoctor/
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-local.txt   # or requirements.txt for API-only
 ```
 
 2. **Configure environment variables:**
@@ -109,8 +114,22 @@ Run [001_init_pgvector.sql](supabase/migrations/001_init_pgvector.sql) in your S
 ```bash
 python scripts/ingest.py
 uvicorn app.api:app --reload
-streamlit run ui/streamlit_app.py
+# Open http://127.0.0.1:8000 for the Web UI (or run `streamlit run ui/streamlit_app.py`)
 ```
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. In the [Vercel Dashboard](https://vercel.com/), click **Add New Project** and import your repository.
+3. Add these **Environment Variables** in Vercel Project Settings:
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL=gemini-3.5-flash-lite`
+   - `EMBEDDING_PROVIDER=gemini`
+   - `EMBEDDING_MODEL=gemini-embedding-001`
+   - `EMBEDDING_DIM=1024`
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY`
+4. Deploy — [vercel.json](vercel.json) routes all traffic to [api/index.py](api/index.py), serving the Web UI at `/` and the RCA API at `/diagnose`.
 
 ## Example Output
 
@@ -129,14 +148,14 @@ streamlit run ui/streamlit_app.py
 
 ## Evaluation
 
-Measured across **21 labelled CI/CD failure cases** (`eval/cases.jsonl`) covering GitHub Actions, Jenkins, and Harness logs with `12` indexed chunks (`6` runbooks + `6` past incidents) using `Qwen/Qwen3-Embedding-0.6B` and `gemini-3.5-flash-lite`:
+Measured across **21 labelled CI/CD failure cases** (`eval/cases.jsonl`) covering GitHub Actions, Jenkins, and Harness logs with `12` indexed chunks (`6` runbooks + `6` past incidents) using `gemini-embedding-001` (1024 dims) and `gemini-3.5-flash-lite`:
 
 | Metric | Result |
 |---|---|
 | Failure category accuracy | **21 / 21** (100%) |
 | Confidence gate accuracy (`needs_human_review`) | **21 / 21** (100%) |
 | Fix / root-cause keyword match | **18 / 18** (100%) |
-| Avg. diagnosis latency | **5.41s** |
+| Avg. diagnosis latency | **6.41s** |
 
 Run the evaluation suite yourself:
 

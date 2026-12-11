@@ -1,24 +1,15 @@
-# Core & Orchestration
+# Core & Orchestration (lean runtime for Vercel serverless)
 langgraph>=0.2.0
 langchain-core>=0.3.0
 langchain-google-genai>=2.1.0
+google-genai>=1.0.0
 pydantic>=2.9.0
 pydantic-settings>=2.6.0
 python-dotenv>=1.0.1
 
-# Embeddings (Qwen3-Embedding-0.6B requires transformers>=4.51.0 & sentence-transformers>=2.7.0)
-transformers>=4.51.0
-sentence-transformers>=2.7.0
-torch>=2.3.0
-
 # Database (Supabase + pgvector)
 supabase>=2.10.0
 
-# API & UI
+# API
 fastapi>=0.115.0
-uvicorn[standard]>=0.32.0
-streamlit>=1.40.0
-requests>=2.32.0
-
-# Testing
-pytest>=8.3.0
+uvicorn>=0.32.0

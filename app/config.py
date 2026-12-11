@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
 
     # Embeddings
-    embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
+    embedding_provider: str = "gemini"
+    embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 1024
 
     # Supabase

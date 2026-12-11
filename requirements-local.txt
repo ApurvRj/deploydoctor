@@ -1,0 +1,9 @@
+-r requirements.txt
+
+# Local Demo UI, Testing & Optional Local HuggingFace Embeddings
+streamlit>=1.40.0
+requests>=2.32.0
+pytest>=8.3.0
+transformers>=4.51.0
+sentence-transformers>=2.7.0
+torch>=2.3.0
