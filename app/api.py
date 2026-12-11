@@ -6,7 +6,6 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from app.graph import run_rca
 from app.schemas import RCAReport
 
 APP_DIR = Path(__file__).resolve().parent
@@ -53,6 +52,8 @@ def list_samples() -> list[dict[str, str]]:
 @app.post("/diagnose", response_model=RCAReport)
 def diagnose(payload: DiagnoseRequest) -> RCAReport:
     try:
+        from app.graph import run_rca
+
         return run_rca(
             raw_log=payload.raw_log,
             pipeline_source=payload.pipeline_source,
