@@ -62,7 +62,9 @@ deploydoctor/
 │   ├── graph.py          # LangGraph workflow
 │   ├── nodes/            # parse, classify, retrieve, diagnose
 │   ├── prompts/          # system and task prompts
-│   ├── static/index.html # Web UI served at GET /
+│   ├── static/
+│   │   ├── index.html    # Web UI served at GET /
+│   │   └── info.html     # Project Info, Diagrams & Code Walkthrough at GET /info
 │   └── api.py            # FastAPI endpoints
 ├── data/
 │   ├── incidents/        # past incident postmortems used for RAG
@@ -76,6 +78,7 @@ deploydoctor/
 ├── supabase/
 │   └── migrations/       # pgvector schema & RPC functions
 ├── tests/
+│   ├── test_api.py
 │   ├── test_graph.py
 │   └── test_parse.py
 ├── ui/
@@ -113,7 +116,7 @@ Run [001_init_pgvector.sql](supabase/migrations/001_init_pgvector.sql) in your S
 ```bash
 python scripts/ingest.py
 uvicorn app.api:app --reload
-# Open http://127.0.0.1:8000 for the Web UI (or run `streamlit run ui/streamlit_app.py`)
+# Open http://127.0.0.1:8000 (RCA UI) and /info (architecture & code walkthrough)
 ```
 
 ## Deploy to Vercel
@@ -128,7 +131,7 @@ uvicorn app.api:app --reload
    - `EMBEDDING_DIM=1024`
    - `SUPABASE_URL`
    - `SUPABASE_SECRET_KEY`
-4. Deploy — [pyproject.toml](pyproject.toml) sets `[tool.vercel] entrypoint = "app.api:app"`, serving the Web UI at `/` and the RCA API at `/diagnose`.
+4. Deploy — [pyproject.toml](pyproject.toml) sets `[tool.vercel] entrypoint = "app.api:app"`, serving the Web UI at `/`, project docs/diagrams at `/info`, and the RCA API at `/diagnose`.
 
 ## Example Output
 

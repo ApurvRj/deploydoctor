@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.schemas import RCAReport
 
 APP_DIR = Path(__file__).resolve().parent
-STATIC_INDEX = APP_DIR / "static" / "index.html"
+STATIC_DIR = APP_DIR / "static"
 SAMPLE_LOGS_DIR = APP_DIR.parent / "data" / "logs"
 
 app = FastAPI(
@@ -17,6 +17,16 @@ app = FastAPI(
     description="CI/CD Failure Root Cause Analysis Agent",
     version="0.1.0",
 )
+
+
+def _serve_static_html(filename: str, fallback_title: str) -> HTMLResponse:
+    """Serve a static HTML page from app/static or a clean fallback."""
+    target = STATIC_DIR / filename
+    if not target.exists():
+        return HTMLResponse(
+            f"<h1>{fallback_title}</h1><p>Visit <a href='/docs'>/docs</a>.</p>"
+        )
+    return HTMLResponse(target.read_text(encoding="utf-8"))
 
 
 class DiagnoseRequest(BaseModel):
@@ -29,9 +39,12 @@ class DiagnoseRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
-    if not STATIC_INDEX.exists():
-        return HTMLResponse("<h1>DeployDoctor API</h1><p>Visit <a href='/docs'>/docs</a>.</p>")
-    return HTMLResponse(STATIC_INDEX.read_text(encoding="utf-8"))
+    return _serve_static_html("index.html", "DeployDoctor API")
+
+
+@app.get("/info", response_class=HTMLResponse)
+def info() -> HTMLResponse:
+    return _serve_static_html("info.html", "DeployDoctor Project Info")
 
 
 @app.get("/health")

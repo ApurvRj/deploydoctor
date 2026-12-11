@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeployDoctor — Architecture, Flow &amp; Code Walkthrough</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #c4b5fd;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.9rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 680px; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease;
+    }
+    .nav a:hover { border-color: var(--accent); }
+    .nav a.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .toc {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .toc a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .toc a:hover { text-decoration: underline; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.28rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 16px 0 8px; font-size: 1.02rem; color: var(--accent); }
+    p { margin: 0 0 12px; color: #e2e8f0; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-value { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .diagram-wrap {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .diagram-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .mermaid-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .step-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .file-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin: 10px 0 0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #93c5fd;
+    }
+    pre code { color: #e2e8f0; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; color: #e2e8f0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>DeployDoctor: Architecture, Flow &amp; Code Guide</h1>
+        <p class="subtitle">An agentic LangGraph assistant that parses failed CI/CD logs, classifies the failure, retrieves past incidents and runbooks via Supabase pgvector, and enforces a grounded confidence gate.</p>
+      </div>
+      <nav class="nav">
+        <a href="/">RCA Workspace</a>
+        <a href="/info" class="active">Project Info &amp; Flow</a>
+        <a href="/docs">API Docs</a>
+        <a href="https://github.com/ApurvRj/deploydoctor" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="toc">
+      <span>Jump to:</span>
+      <a href="#overview">Overview</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#visual-flow">Visual Architecture</a>
+      <a href="#mermaid-diagrams">State &amp; Sequence Diagrams</a>
+      <a href="#code-walkthrough">Code Walkthrough</a>
+      <a href="#stack-api">Tech Stack &amp; API</a>
+    </div>
+
+    <section id="overview" class="card">
+      <h2>1. Problem &amp; Solution Overview</h2>
+      <div class="grid-2">
+        <div>
+          <h3>The Problem</h3>
+          <p>When CI/CD pipelines fail in GitHub Actions, Jenkins, or Harness, engineers spend hours scrolling through noisy logs, hunting down old postmortems, and pinging teammates—often repeating investigations for incidents already solved before.</p>
+        </div>
+        <div>
+          <h3>How DeployDoctor Solves It</h3>
+          <p>DeployDoctor condenses raw logs deterministically (scrubbing leaked secrets), classifies the failure into 7 operational buckets, runs hybrid vector + full-text search against Supabase <code>pgvector</code>, and uses Gemini structured outputs to return root cause, fix steps, optional YAML patches, and cited evidence—or escalates when confidence is low.</p>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="/">Try Live RCA Tool</a>
+        <a class="btn btn-secondary" href="/docs">Open Swagger API (/docs)</a>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="card">
+      <h2>2. Measured Evaluation Benchmarks (21 Cases)</h2>
+      <p>Evaluated via <code>eval/run_eval.py</code> across 21 labelled CI/CD failure logs (GitHub Actions, Jenkins, Harness) against 12 indexed chunks (6 runbooks + 6 past incidents) using <code>gemini-embedding-001</code> (1024 dims) and <code>gemini-3.5-flash-lite</code>.</p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Category Accuracy</div>
+          <div class="kpi-value">21 / 21</div>
+          <div class="kpi-sub">100% across 7 categories</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Confidence Gate</div>
+          <div class="kpi-value">21 / 21</div>
+          <div class="kpi-sub">100% escalation precision</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Fix Keyword Match</div>
+          <div class="kpi-value">18 / 18</div>
+          <div class="kpi-sub">100% on covered incidents</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Avg Latency</div>
+          <div class="kpi-value">6.41s</div>
+          <div class="kpi-sub">End-to-end LangGraph RCA</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Unit Tests</div>
+          <div class="kpi-value">8 / 8</div>
+          <div class="kpi-sub">Parser, redaction &amp; gate</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="visual-flow" class="card">
+      <h2>3. Visual End-to-End Architecture Diagram</h2>
+      <p>Top band shows offline runbook/incident indexing; bottom band shows the live LangGraph agent pipeline and confidence gate.</p>
+      <div class="diagram-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#111827"/>
+            </linearGradient>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+            </marker>
+            <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+            <marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <rect width="1200" height="760" rx="16" fill="url(#bgGrad)"/>
+          <text x="40" y="48" fill="#f8fafc" font-size="24" font-weight="700">DeployDoctor — Visual Architecture &amp; Agent Flow</text>
+          <text x="40" y="72" fill="#94a3b8" font-size="13">LangGraph RCA Pipeline + Gemini Embeddings (1024-dim) + Supabase pgvector + Vercel Serverless Web UI</text>
+
+          <rect x="30" y="96" width="1140" height="150" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+          <text x="50" y="122" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="0.8">OFFLINE INGESTION PIPELINE (scripts/ingest.py)</text>
+
+          <rect x="55" y="142" width="225" height="82" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="167" y="168" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Runbooks &amp; Incidents</text>
+          <text x="167" y="188" text-anchor="middle" fill="#94a3b8" font-size="12">data/runbooks/*.md</text>
+          <text x="167" y="206" text-anchor="middle" fill="#94a3b8" font-size="12">data/incidents/*.md</text>
+          <line x1="280" y1="183" x2="335" y2="183" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="340" y="142" width="225" height="82" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="452" y="168" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Frontmatter &amp; Chunking</text>
+          <text x="452" y="188" text-anchor="middle" fill="#94a3b8" font-size="12">category, doc_type, title</text>
+          <text x="452" y="206" text-anchor="middle" fill="#94a3b8" font-size="12">1800 chars / 200 overlap</text>
+          <line x1="565" y1="183" x2="620" y2="183" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="625" y="142" width="235" height="82" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="742" y="168" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="600">Embed Documents</text>
+          <text x="742" y="188" text-anchor="middle" fill="#c4b5fd" font-size="12">gemini-embedding-001</text>
+          <text x="742" y="206" text-anchor="middle" fill="#94a3b8" font-size="11.5">1024-dim (or local Qwen3)</text>
+          <line x1="860" y1="183" x2="915" y2="183" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+          <rect x="920" y="136" width="225" height="94" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+          <text x="1032" y="162" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">Supabase pgvector</text>
+          <text x="1032" y="182" text-anchor="middle" fill="#a7f3d0" font-size="12">public.knowledge_docs</text>
+          <text x="1032" y="200" text-anchor="middle" fill="#a7f3d0" font-size="11">HNSW (embedding) + GIN (fts)</text>
+          <text x="1032" y="216" text-anchor="middle" fill="#6ee7b7" font-size="11">RPC: match_knowledge_docs</text>
+
+          <rect x="30" y="272" width="1140" height="458" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+          <text x="50" y="298" fill="#34d399" font-size="13" font-weight="700" letter-spacing="0.8">ONLINE RCA WORKFLOW (Vercel / FastAPI + Web UI -&gt; LangGraph)</text>
+
+          <rect x="55" y="330" width="165" height="92" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+          <text x="137" y="356" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">Failed CI/CD Log</text>
+          <text x="137" y="376" text-anchor="middle" fill="#94a3b8" font-size="11.5">GitHub Actions</text>
+          <text x="137" y="393" text-anchor="middle" fill="#94a3b8" font-size="11.5">Jenkins / Harness</text>
+          <text x="137" y="410" text-anchor="middle" fill="#38bdf8" font-size="11">POST /diagnose</text>
+          <line x1="220" y1="376" x2="255" y2="376" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="260" y="324" width="185" height="104" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="352" y="348" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">1. parse_node</text>
+          <text x="352" y="368" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Strip ANSI &amp; timestamps</text>
+          <text x="352" y="385" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Redact tokens &amp; keys</text>
+          <text x="352" y="402" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Detect failing stage</text>
+          <text x="352" y="418" text-anchor="middle" fill="#94a3b8" font-size="11">Extract error windows</text>
+          <line x1="445" y1="376" x2="480" y2="376" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="485" y="324" width="185" height="104" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="577" y="348" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">2. classify_node</text>
+          <text x="577" y="368" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Gemini 3.5 Flash Lite</text>
+          <text x="577" y="385" text-anchor="middle" fill="#94a3b8" font-size="11">build | test | config/YAML</text>
+          <text x="577" y="401" text-anchor="middle" fill="#94a3b8" font-size="11">auth/RBAC | infra</text>
+          <text x="577" y="417" text-anchor="middle" fill="#94a3b8" font-size="11">deployment/verification</text>
+          <line x1="670" y1="376" x2="705" y2="376" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="710" y="324" width="205" height="104" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/>
+          <text x="812" y="348" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">3. retrieve_node</text>
+          <text x="812" y="368" text-anchor="middle" fill="#e2e8f0" font-size="11.5">1024-dim query embed</text>
+          <text x="812" y="385" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Category filter + fallback</text>
+          <text x="812" y="402" text-anchor="middle" fill="#94a3b8" font-size="11">Cosine + 0.15*ts_rank</text>
+          <text x="812" y="418" text-anchor="middle" fill="#94a3b8" font-size="11">Top-K = 5 docs</text>
+
+          <line x1="1032" y1="230" x2="1032" y2="288" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4"/>
+          <line x1="1032" y1="288" x2="812" y2="288" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4"/>
+          <line x1="812" y1="288" x2="812" y2="320" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+          <line x1="915" y1="376" x2="950" y2="376" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="955" y="324" width="190" height="104" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1050" y="348" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">4. diagnose_node</text>
+          <text x="1050" y="368" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Gemini structured RCA</text>
+          <text x="1050" y="385" text-anchor="middle" fill="#94a3b8" font-size="11">root_cause &amp; confidence</text>
+          <text x="1050" y="402" text-anchor="middle" fill="#94a3b8" font-size="11">suggested_fix &amp; evidence</text>
+          <text x="1050" y="418" text-anchor="middle" fill="#94a3b8" font-size="11">optional yaml_patch</text>
+
+          <line x1="1050" y1="428" x2="1050" y2="495" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="1050" y1="495" x2="710" y2="495" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <rect x="440" y="458" width="265" height="74" rx="37" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+          <text x="572" y="486" text-anchor="middle" fill="#eff6ff" font-size="13" font-weight="700">Confidence Gate</text>
+          <text x="572" y="505" text-anchor="middle" fill="#bfdbfe" font-size="11.5">conf &gt;= 0.65 AND top_sim &gt;= 0.45</text>
+          <text x="572" y="521" text-anchor="middle" fill="#93c5fd" font-size="11">AND retrieved_docs non-empty</text>
+
+          <line x1="440" y1="495" x2="225" y2="495" stroke="#34d399" stroke-width="2"/>
+          <line x1="225" y1="495" x2="225" y2="575" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+          <rect x="275" y="482" width="110" height="24" rx="12" fill="#064e3b"/>
+          <text x="330" y="498" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">PASS (True)</text>
+
+          <rect x="75" y="580" width="310" height="118" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+          <text x="230" y="606" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">5a. finalize_report_node</text>
+          <text x="230" y="628" text-anchor="middle" fill="#a7f3d0" font-size="12">needs_human_review = false</text>
+          <text x="230" y="648" text-anchor="middle" fill="#d1fae5" font-size="11.5">Auto-approved RCA + Fix Steps</text>
+          <text x="230" y="667" text-anchor="middle" fill="#d1fae5" font-size="11.5">Cited Evidence + Optional YAML Patch</text>
+          <text x="230" y="685" text-anchor="middle" fill="#6ee7b7" font-size="11">Rendered in Web UI / API</text>
+
+          <line x1="572" y1="532" x2="572" y2="638" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="572" y1="638" x2="730" y2="638" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+          <rect x="512" y="556" width="120" height="24" rx="12" fill="#451a03"/>
+          <text x="572" y="572" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="700">FAIL (False)</text>
+
+          <rect x="735" y="580" width="350" height="118" rx="10" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
+          <text x="910" y="606" text-anchor="middle" fill="#fef3c7" font-size="14" font-weight="700">5b. escalate_node</text>
+          <text x="910" y="628" text-anchor="middle" fill="#fde68a" font-size="12">needs_human_review = true</text>
+          <text x="910" y="648" text-anchor="middle" fill="#fef3c7" font-size="11.5">Flags unseen / ambiguous failures</text>
+          <text x="910" y="667" text-anchor="middle" fill="#fef3c7" font-size="11.5">Returns clarifying_questions for engineer</text>
+          <text x="910" y="685" text-anchor="middle" fill="#fcd34d" font-size="11">Prevents hallucinated fixes</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="mermaid-diagrams" class="card">
+      <h2>4. LangGraph State Lifecycle &amp; Sequence Diagrams</h2>
+      <div class="grid-2">
+        <div>
+          <h3>AgentState Transitions</h3>
+          <div class="mermaid-box">
+            <pre class="mermaid">
+stateDiagram-v2
+    [*] --> Parse: raw_log
+    Parse --> Classify: ParsedLog
+    Classify --> Retrieve: FailureCategory
+    Retrieve --> Diagnose: RetrievedDoc[5]
+    Diagnose --> GateCheck: Diagnosis + confidence
+    GateCheck --> Finalize: Gate Passed
+    GateCheck --> Escalate: Low Confidence
+    Finalize --> [*]: Auto-Approved RCAReport
+    Escalate --> [*]: Human Review Needed
+            </pre>
+          </div>
+        </div>
+        <div>
+          <h3>End-to-End Request Sequence</h3>
+          <div class="mermaid-box">
+            <pre class="mermaid">
+sequenceDiagram
+    participant UI as Web UI
+    participant API as FastAPI
+    participant Parse as parse_node
+    participant LLM as Gemini 3.5
+    participant DB as Supabase pgvector
+
+    UI->>API: POST /diagnose {raw_log}
+    API->>Parse: strip ANSI, redact secrets
+    Parse->>LLM: classify_node(error_summary)
+    LLM-->>DB: embed_query + match_knowledge_docs
+    DB-->>LLM: top-k docs + similarity
+    LLM-->>API: RCAReport + yaml_patch
+    API-->>UI: Structured JSON
+            </pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="code-walkthrough" class="card">
+      <h2>5. Module-by-Module Code Walkthrough</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">Step 1: Deterministic Log Parser &amp; Secret Redaction</span>
+          <span class="file-pill">app/nodes/parse.py</span>
+        </div>
+        <p>Runs in pure Python before any LLM call. It strips ANSI escape codes, scrubs credentials (Bearer tokens, GitHub PATs, AWS keys, <code>sk-...</code> keys, and <code>password=</code>/<code>token=</code> assignments), removes leading ISO timestamps to detect stage headers across GitHub Actions, Jenkins, and Harness, and merges <code>[-3, +8]</code> line windows around error/stack-trace signals (capped at 140 lines / 8,000 chars).</p>
+        <pre><code>def parse_log_text(raw_log: str) -&gt; ParsedLog:
+    cleaned = strip_ansi(raw_log)
+    redacted, secret_count = redact_secrets(cleaned)
+    ...
+    windows = _merge_windows(error_indices, raw_count, before=3, after=8)
+    return ParsedLog(
+        failing_stage=failing_stage,
+        error_summary=summary,
+        redacted_secrets_count=secret_count,
+    )</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">Step 2: Structured Failure Classifier</span>
+          <span class="file-pill">app/nodes/classify.py · app/llm.py</span>
+        </div>
+        <p>Uses <code>ChatGoogleGenerativeAI.with_structured_output(ClassificationResult, method="json_schema")</code> to classify the condensed error log into one of 7 categories: <code>build</code>, <code>test</code>, <code>config/YAML</code>, <code>auth/RBAC</code>, <code>infra</code>, <code>deployment/verification</code>, or <code>unknown</code>.</p>
+        <pre><code>def get_structured_llm(schema: type[T]):
+    return get_chat_model().with_structured_output(schema, method="json_schema")</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">Step 3: 1024-Dim Embeddings &amp; Hybrid Supabase pgvector Search</span>
+          <span class="file-pill">app/embeddings.py · app/db.py · supabase/migrations/001_init_pgvector.sql</span>
+        </div>
+        <p>Embeds the error summary using <code>gemini-embedding-001</code> (<code>output_dimensionality=1024</code>, L2-normalized, <code>task_type="RETRIEVAL_QUERY"</code>) on Vercel—or local <code>Qwen/Qwen3-Embedding-0.6B</code> when <code>EMBEDDING_PROVIDER=huggingface</code>. The Postgres RPC <code>match_knowledge_docs</code> filters by category (with an automatic unfiltered retry if 0 rows match) and ranks chunks by cosine similarity plus a <code>0.15 * ts_rank</code> full-text boost for exact error codes like <code>137</code> or <code>OOMKilled</code>.</p>
+        <pre><code>ORDER BY (
+    (1 - (kd.embedding &lt;=&gt; query_embedding))
+    + 0.15 * COALESCE(ts_rank(kd.fts, websearch_to_tsquery('english', query_text)), 0.0)
+) DESC</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">Step 4: Diagnosis, YAML Patch &amp; Confidence Gate</span>
+          <span class="file-pill">app/nodes/diagnose.py · app/graph.py</span>
+        </div>
+        <p>Gemini generates <code>DiagnosisLLMOutput</code> (root cause, confidence, ordered fix steps, cited evidence IDs, and an optional <code>yaml_patch</code> for <code>config/YAML</code> errors). LangGraph then evaluates the two-part confidence gate before routing to <code>finalize_report_node</code> or <code>escalate_node</code>:</p>
+        <pre><code>top_similarity = max((d.similarity for d in docs), default=0.0)
+needs_review = (
+    diagnosis.confidence &lt; settings.min_confidence           # 0.65
+    or top_similarity &lt; settings.min_retrieval_similarity  # 0.45
+    or not docs
+)</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">Step 5: Offline Ingestion &amp; Serverless Packaging</span>
+          <span class="file-pill">scripts/ingest.py · pyproject.toml · vercel.json</span>
+        </div>
+        <p><code>scripts/ingest.py</code> scans <code>data/runbooks/</code> and <code>data/incidents/</code>, parses frontmatter (<code>category</code>, <code>doc_type</code>, <code>title</code>), splits paragraphs into overlapping chunks (<code>1800</code> chars / <code>200</code> overlap), and upserts idempotently on <code>doc_id</code>. For Vercel, <code>pyproject.toml</code> defines <code>[tool.vercel] entrypoint = "app.api:app"</code> with a ~61 MB dependency footprint (no PyTorch in serverless runtime), while <code>app/api.py</code> lazy-loads <code>run_rca</code> inside <code>/diagnose</code> for fast cold starts.</p>
+      </div>
+    </section>
+
+    <section id="stack-api" class="card">
+      <h2>6. Tech Stack &amp; API Endpoints</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Tech Stack</h3>
+          <table>
+            <thead><tr><th>Layer</th><th>Implementation</th></tr></thead>
+            <tbody>
+              <tr><td>Orchestration</td><td>LangGraph (<code>StateGraph</code>)</td></tr>
+              <tr><td>LLM</td><td><code>gemini-3.5-flash-lite</code> (JSON Schema)</td></tr>
+              <tr><td>Embeddings</td><td><code>gemini-embedding-001</code> (1024-dim) / local Qwen3</td></tr>
+              <tr><td>Vector DB</td><td>Supabase PostgreSQL + <code>pgvector</code> (HNSW + GIN)</td></tr>
+              <tr><td>Backend &amp; UI</td><td>FastAPI + static HTML/JS (Vercel) / Streamlit (local)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>HTTP Endpoints</h3>
+          <table>
+            <thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>GET /</code></td><td>Interactive RCA Web UI</td></tr>
+              <tr><td><code>GET /info</code></td><td>This project architecture, flow &amp; code guide</td></tr>
+              <tr><td><code>GET /samples</code></td><td>Lists the 21 sample failure logs</td></tr>
+              <tr><td><code>POST /diagnose</code></td><td>Runs the LangGraph RCA pipeline and returns <code>RCAReport</code></td></tr>
+              <tr><td><code>GET /health</code></td><td>Health check (<code>{"status": "ok"}</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "dark",
+      themeVariables: {
+        primaryColor: "#1e293b",
+        primaryTextColor: "#f8fafc",
+        primaryBorderColor: "#38bdf8",
+        lineColor: "#94a3b8",
+        secondaryColor: "#064e3b",
+        tertiaryColor: "#0f172a"
+      }
+    });
+  </script>
+</body>
+</html>

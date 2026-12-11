@@ -28,7 +28,36 @@
       line-height: 1.55;
     }
     .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
-    header { margin-bottom: 24px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease;
+    }
+    .nav a:hover { border-color: var(--accent); }
+    .nav a.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
     h1 { margin: 0 0 6px; font-size: 1.85rem; }
     .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; }
     .card {
@@ -137,8 +166,16 @@
 <body>
   <div class="container">
     <header>
-      <h1>DeployDoctor: CI/CD Failure RCA Agent</h1>
-      <p class="subtitle">Paste a failed pipeline log to classify the failure, retrieve matching runbooks/incidents via Supabase pgvector, and get a grounded root-cause report.</p>
+      <div>
+        <h1>DeployDoctor: CI/CD Failure RCA Agent</h1>
+        <p class="subtitle">Paste a failed pipeline log to classify the failure, retrieve matching runbooks/incidents via Supabase pgvector, and get a grounded root-cause report.</p>
+      </div>
+      <nav class="nav">
+        <a href="/" class="active">RCA Workspace</a>
+        <a href="/info">Project Info &amp; Flow</a>
+        <a href="/docs">API Docs</a>
+        <a href="https://github.com/ApurvRj/deploydoctor" target="_blank" rel="noopener">GitHub</a>
+      </nav>
     </header>
 
     <div class="card">
