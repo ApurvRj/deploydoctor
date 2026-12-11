@@ -53,8 +53,6 @@ flowchart LR
 
 ```
 deploydoctor/
-├── api/
-│   └── index.py          # Vercel serverless entrypoint
 ├── app/
 │   ├── config.py         # Environment configuration
 │   ├── schemas.py        # Pydantic models & graph state
@@ -83,6 +81,7 @@ deploydoctor/
 ├── ui/
 │   └── streamlit_app.py
 ├── .env.example
+├── pyproject.toml        # Project dependencies & Vercel FastAPI entrypoint (`app.api:app`)
 ├── requirements.txt      # Lean Vercel serverless dependencies
 ├── requirements-local.txt # Optional local Streamlit / PyTorch / pytest dependencies
 ├── vercel.json
@@ -129,7 +128,7 @@ uvicorn app.api:app --reload
    - `EMBEDDING_DIM=1024`
    - `SUPABASE_URL`
    - `SUPABASE_SECRET_KEY`
-4. Deploy — [vercel.json](vercel.json) routes all traffic to [api/index.py](api/index.py), serving the Web UI at `/` and the RCA API at `/diagnose`.
+4. Deploy — [pyproject.toml](pyproject.toml) sets `[tool.vercel] entrypoint = "app.api:app"`, serving the Web UI at `/` and the RCA API at `/diagnose`.
 
 ## Example Output
 
