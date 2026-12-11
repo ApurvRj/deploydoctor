@@ -184,27 +184,6 @@
       border-bottom: 1px solid var(--border);
     }
     th { color: var(--accent); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .cta-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-    .btn {
-      display: inline-block;
-      text-decoration: none;
-      background: var(--accent);
-      color: #082f49;
-      font-weight: 700;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-size: 0.92rem;
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
   </style>
 </head>
 <body>
@@ -243,10 +222,6 @@
           <h3>How DeployDoctor Solves It</h3>
           <p>DeployDoctor condenses raw logs deterministically (scrubbing leaked secrets), classifies the failure into 7 operational buckets, runs hybrid vector + full-text search against Supabase <code>pgvector</code>, and uses Gemini structured outputs to return root cause, fix steps, optional YAML patches, and cited evidence—or escalates when confidence is low.</p>
         </div>
-      </div>
-      <div class="cta-row">
-        <a class="btn" href="/">Try Live RCA Tool</a>
-        <a class="btn btn-secondary" href="/docs">Open Swagger API (/docs)</a>
       </div>
     </section>
 
