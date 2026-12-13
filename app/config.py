@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -42,8 +43,24 @@ class Settings(BaseSettings):
     min_confidence: float = 0.65
     min_retrieval_similarity: float = 0.45
 
+    # Security
+    allowed_origins: str = (
+        "http://127.0.0.1:8000,http://localhost:8000,"
+        "http://127.0.0.1:8501,http://localhost:8501"
+    )
+    jwt_secret: str = ""
+    webhook_secret: str = ""
+    max_request_bytes: int = 512 * 1024
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """Parse comma-separated allowed CORS origins."""
+        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Return a cached Settings instance."""
+    if os.getenv("DEPLOYDOCTOR_SKIP_DOTENV") == "1":
+        return Settings(_env_file=None)
     return Settings()

@@ -3,206 +3,421 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeployDoctor — CI/CD Failure RCA Agent</title>
+  <title>DeployDoctor — CI/CD Failure RCA</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #34d399;
-      --green-bg: rgba(16, 185, 129, 0.14);
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --muted: #52525b;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-ink: #065f46;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --code-bg: #09090b;
+      --code-text: #f4f4f5;
+      --shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+    }
+    html[data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-muted: #18181b;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-ink: #6ee7b7;
       --amber: #fbbf24;
-      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
       --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.35);
+      --code-bg: #050507;
+      --code-text: #f4f4f5;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
-    header {
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 24px;
     }
-    .nav {
+    .brand {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .nav-wrap {
+      display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
     .nav a {
       text-decoration: none;
-      color: var(--text);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav a:hover { color: var(--text); }
+    .nav a.active {
       background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .theme-btn {
+      background: var(--surface-muted);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 0.86rem;
+      padding: 6px 10px;
+      font-size: 0.82rem;
       font-weight: 600;
-      transition: border-color 0.15s ease;
+      cursor: pointer;
     }
-    .nav a:hover { border-color: var(--accent); }
-    .nav a.active {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--accent);
-      color: var(--accent);
+    .theme-btn:hover { border-color: var(--border-strong); }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.85rem; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    .hero { margin-bottom: 22px; }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 680px;
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
+      box-shadow: var(--shadow);
       margin-bottom: 20px;
     }
     .controls {
       display: grid;
-      grid-template-columns: 1fr 220px;
+      grid-template-columns: 1fr 200px auto;
       gap: 12px;
+      align-items: end;
       margin-bottom: 14px;
     }
-    @media (max-width: 680px) {
+    @media (max-width: 760px) {
       .controls { grid-template-columns: 1fr; }
     }
-    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
     select, textarea {
       width: 100%;
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+    select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
     }
     textarea {
-      min-height: 220px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
+      min-height: 230px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-color: var(--border);
+      font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
       resize: vertical;
     }
-    .actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-    button {
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+    .upload-label:hover { border-color: var(--border-strong); }
+    .upload-input { display: none; }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .actions-left { display: flex; align-items: center; gap: 12px; }
+    .primary-btn {
       background: var(--accent);
-      color: #082f49;
-      font-weight: 700;
+      color: #ffffff;
+      font-weight: 600;
       border: none;
       border-radius: 8px;
       padding: 10px 18px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status { color: var(--muted); font-size: 0.9rem; }
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .meta-hint { font-size: 0.8rem; color: var(--muted); }
+    .status { color: var(--muted); font-size: 0.88rem; }
     .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .metric {
-      background: var(--surface-2);
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
     }
-    .metric-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-    .badge-pass { color: var(--green); }
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .metric-value { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+    .badge-pass { color: var(--accent-ink); }
     .badge-warn { color: var(--amber); }
     .banner-warn {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber);
-      color: #fde68a;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
       border-radius: 8px;
       padding: 10px 14px;
       margin-bottom: 16px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 500;
     }
     .banner-err {
-      background: rgba(248, 113, 113, 0.14);
-      border: 1px solid var(--red);
-      color: #fecaca;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       margin-top: 14px;
+      font-size: 0.88rem;
     }
-    h3 { margin: 18px 0 8px; font-size: 1rem; color: var(--accent); }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0 8px;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .section-head h3 { margin: 0; }
+    .copy-btn {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     ol, ul { margin: 0; padding-left: 20px; }
     li { margin-bottom: 6px; }
     pre {
-      background: #020617;
+      background: var(--code-bg);
+      color: var(--code-text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px;
       overflow-x: auto;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0;
     }
     details {
-      background: var(--surface-2);
+      background: var(--surface-muted);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 14px;
-      margin-top: 14px;
+      margin-top: 18px;
     }
-    summary { cursor: pointer; font-weight: 600; color: var(--text); }
-    .chunk { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
-    .chunk-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    code { color: #93c5fd; }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .chunk { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .chunk-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .evidence-pill {
+      display: inline-block;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      margin: 0 6px 6px 0;
+    }
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>DeployDoctor: CI/CD Failure RCA Agent</h1>
-        <p class="subtitle">Paste a failed pipeline log to classify the failure, retrieve matching runbooks/incidents via Supabase pgvector, and get a grounded root-cause report.</p>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#09090B"/>
+          <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#27272A" stroke-width="1.5"/>
+          <path d="M12 36H22L27 21L34 45L40 28L44 36H52" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="36" r="3" fill="#FAFAFA"/>
+          <circle cx="52" cy="36" r="3" fill="#10B981"/>
+          <path d="M18 36V22C18 19.7909 19.7909 18 22 18H29" stroke="#52525B" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="31" cy="18" r="2.5" fill="#71717A"/>
+        </svg>
+        <span>DeployDoctor</span>
+        <span class="brand-tag">RCA Agent</span>
+      </a>
+      <div class="nav-wrap">
+        <nav class="nav">
+          <a href="/" class="active">Workspace</a>
+          <a href="/info">Architecture &amp; Flow</a>
+          <a href="/docs">API Docs</a>
+          <a href="https://github.com/ApurvRj/deploydoctor" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <button id="themeToggle" class="theme-btn" type="button" title="Toggle theme">Dark</button>
       </div>
-      <nav class="nav">
-        <a href="/" class="active">RCA Workspace</a>
-        <a href="/info">Project Info &amp; Flow</a>
-        <a href="/docs">API Docs</a>
-        <a href="https://github.com/ApurvRj/deploydoctor" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </header>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <h1>CI/CD Failure Diagnosis</h1>
+      <p>Paste a failed GitHub Actions, Jenkins, or Harness log to scrub secrets, classify the failure, retrieve matched runbooks via Supabase pgvector, and get a grounded fix.</p>
+    </div>
 
     <div class="card">
       <div class="controls">
         <div>
-          <label for="sampleSelect">Load Sample Failure Log</label>
+          <label for="sampleSelect">Sample Failure Log</label>
           <select id="sampleSelect">
             <option value="">(none — paste your own)</option>
           </select>
         </div>
         <div>
-          <label for="sourceSelect">Pipeline Source (optional)</label>
+          <label for="sourceSelect">Pipeline Source</label>
           <select id="sourceSelect">
-            <option value="">auto</option>
+            <option value="">auto-detect</option>
             <option value="github_actions">github_actions</option>
             <option value="jenkins">jenkins</option>
             <option value="harness">harness</option>
           </select>
         </div>
+        <div>
+          <label class="upload-label" for="fileUpload">
+            Upload .log / .txt
+            <input id="fileUpload" class="upload-input" type="file" accept=".log,.txt,.json" />
+          </label>
+        </div>
       </div>
 
-      <label for="logInput">Failed CI/CD Log</label>
-      <textarea id="logInput" placeholder="Paste GitHub Actions, Jenkins, or Harness failure logs here..."></textarea>
+      <label for="logInput">Failed Pipeline Log</label>
+      <textarea id="logInput" placeholder="Paste raw CI/CD failure logs here (Cmd/Ctrl + Enter to diagnose)..."></textarea>
+      <input id="websiteHp" class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
       <div class="actions">
-        <button id="diagnoseBtn">Diagnose Failure</button>
-        <span id="statusText" class="status"></span>
+        <div class="actions-left">
+          <button id="diagnoseBtn" class="primary-btn" type="button">Analyze Failure</button>
+          <span id="statusText" class="status"></span>
+        </div>
+        <span id="logStats" class="meta-hint">0 lines · 0 chars</span>
       </div>
       <div id="errorBox" class="banner-err hidden"></div>
     </div>
@@ -238,7 +453,10 @@
       <ol id="suggestedFix"></ol>
 
       <div id="yamlPatchSection" class="hidden">
-        <h3>Suggested YAML Patch</h3>
+        <div class="section-head">
+          <h3>Suggested YAML Patch</h3>
+          <button id="copyPatchBtn" class="copy-btn" type="button">Copy YAML</button>
+        </div>
         <pre><code id="yamlPatch"></code></pre>
       </div>
 
@@ -248,7 +466,7 @@
       </div>
 
       <h3>Evidence Cited</h3>
-      <ul id="evidenceList"></ul>
+      <div id="evidenceList"></div>
 
       <details>
         <summary>Retrieved Runbook &amp; Incident Chunks</summary>
@@ -258,15 +476,40 @@
   </div>
 
   <script>
+    const themeToggle = document.getElementById("themeToggle");
+    const applyTheme = (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+      localStorage.setItem("dd_theme", theme);
+    };
+    applyTheme(localStorage.getItem("dd_theme") || "light");
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
     const sampleSelect = document.getElementById("sampleSelect");
     const sourceSelect = document.getElementById("sourceSelect");
+    const fileUpload = document.getElementById("fileUpload");
     const logInput = document.getElementById("logInput");
+    const logStats = document.getElementById("logStats");
+    const websiteHp = document.getElementById("websiteHp");
     const diagnoseBtn = document.getElementById("diagnoseBtn");
     const statusText = document.getElementById("statusText");
     const errorBox = document.getElementById("errorBox");
     const resultCard = document.getElementById("resultCard");
+    const copyPatchBtn = document.getElementById("copyPatchBtn");
 
     let samplesMap = {};
+    let uploadedFilename = null;
+
+    function updateStats() {
+      const val = logInput.value;
+      const lines = val ? val.split(/\r?\n/).length : 0;
+      logStats.textContent = `${lines} lines · ${val.length.toLocaleString()} chars`;
+    }
+
+    logInput.addEventListener("input", updateStats);
 
     async function loadSamples() {
       try {
@@ -287,17 +530,27 @@
       const val = sampleSelect.value;
       if (val && samplesMap[val] !== undefined) {
         logInput.value = samplesMap[val];
+        uploadedFilename = val;
+        updateStats();
       }
     });
 
-    diagnoseBtn.addEventListener("click", async () => {
+    fileUpload.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedFilename = file.name;
+      logInput.value = await file.text();
+      updateStats();
+    });
+
+    async function runDiagnosis() {
       const rawLog = logInput.value.trim();
       if (!rawLog) return;
 
       errorBox.classList.add("hidden");
       resultCard.classList.add("hidden");
       diagnoseBtn.disabled = true;
-      statusText.textContent = "Parsing log, querying Supabase pgvector, and running RCA...";
+      statusText.textContent = "Parsing log, querying pgvector, and generating RCA...";
 
       try {
         const res = await fetch("/diagnose", {
@@ -306,6 +559,8 @@
           body: JSON.stringify({
             raw_log: rawLog,
             pipeline_source: sourceSelect.value || null,
+            filename: uploadedFilename,
+            website: websiteHp.value,
           }),
         });
         const data = await res.json();
@@ -320,6 +575,21 @@
         diagnoseBtn.disabled = false;
         statusText.textContent = "";
       }
+    }
+
+    diagnoseBtn.addEventListener("click", runDiagnosis);
+    logInput.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        runDiagnosis();
+      }
+    });
+
+    copyPatchBtn.addEventListener("click", async () => {
+      const text = document.getElementById("yamlPatch").textContent;
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      copyPatchBtn.textContent = "Copied";
+      setTimeout(() => { copyPatchBtn.textContent = "Copy YAML"; }, 1400);
     });
 
     function renderReport(data) {
@@ -374,11 +644,10 @@
       const evList = document.getElementById("evidenceList");
       evList.innerHTML = "";
       for (const ev of data.evidence || []) {
-        const li = document.createElement("li");
-        const code = document.createElement("code");
-        code.textContent = ev;
-        li.appendChild(code);
-        evList.appendChild(li);
+        const span = document.createElement("span");
+        span.className = "evidence-pill";
+        span.textContent = ev;
+        evList.appendChild(span);
       }
 
       const docsDiv = document.getElementById("retrievedDocs");
@@ -388,7 +657,7 @@
         wrapper.className = "chunk";
         const meta = document.createElement("div");
         meta.className = "chunk-meta";
-        meta.textContent = `${doc.title} (${doc.doc_id} — similarity ${Number(doc.similarity).toFixed(3)})`;
+        meta.textContent = `${doc.title} · ${doc.doc_id} · similarity ${Number(doc.similarity).toFixed(3)}`;
         const pre = document.createElement("pre");
         pre.textContent = doc.content;
         wrapper.appendChild(meta);

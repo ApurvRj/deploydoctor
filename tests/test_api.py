@@ -24,6 +24,13 @@ class TestApiRoutes(unittest.TestCase):
         self.assertIn("Module-by-Module Code Walkthrough", resp.text)
         self.assertIn("mermaid", resp.text)
 
+    def test_icon_and_favicon_routes(self) -> None:
+        for path in ("/icon.svg", "/favicon.ico"):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("image/svg+xml", resp.headers["content-type"])
+            self.assertIn("<svg", resp.text)
+
     def test_health_and_samples_routes(self) -> None:
         health = self.client.get("/health")
         self.assertEqual(health.status_code, 200)
